@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>App Contas</title>
+<meta name="claude:search" content="App em português para controle de gastos à vista e parcelados. Mostra o total em aberto num painel escuro e as contas em cards brancos com botões verdes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:#f7f6f1;color:#14130f;font:14px/1.5 Inter,system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:24px 16px 40px}
+h1,h2,#total{font-family:"Instrument Serif",Georgia,serif;font-weight:400;margin:0;line-height:1.15}
+h1{font-size:28px}h1:before{content:"";display:inline-block;width:8px;height:8px;border-radius:9px;background:#c4572f;margin-right:8px;vertical-align:middle}
+small{color:#77756d;font-size:12px}
+.hero{margin:30px 0 16px;padding:32px;border-radius:28px;color:#f7f6f1;background:radial-gradient(circle at 95% 0,#1c3326,transparent 45%),radial-gradient(circle at 5% 100%,#2b1b16,transparent 45%),#12110e;box-shadow:0 24px 40px -20px #0007}
+.hero small{color:#9a968c}.cap{letter-spacing:.15em;text-transform:uppercase;font-size:11px}
+#total{font-size:clamp(40px,12vw,52px);margin-bottom:24px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hr{border-top:1px solid #ffffff1a;padding-top:14px}
+.bar{height:4px;background:#ffffff18;border-radius:4px;margin:14px 0 6px}
+#fill{height:100%;background:#e9b47c;border-radius:4px}
+button{font:500 13px Inter,system-ui,sans-serif;cursor:pointer;border:1px solid #e4e2da;background:#fff;color:#14130f;border-radius:12px;padding:9px 13px}
+button.g{background:#154230;border-color:#154230;color:#fff}
+#novo{width:100%;padding:14px;border-radius:16px;font-size:14px}
+h2{font-size:20px}
+.sec{margin:34px 0 12px}
+.card,form{background:#fff;border:1px solid #e8e6df;border-radius:18px;padding:16px;margin-bottom:12px}
+.pill{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;border-radius:99px;padding:6px 10px;color:#66645d;margin-right:8px}
+.pill.g{color:#fff}
+.name{font-size:15px;font-weight:500;overflow-wrap:anywhere}.val{font-size:15px;font-weight:600;white-space:nowrap}
+.seg{display:flex;gap:4px;margin-top:12px}.seg i{flex:1;height:4px;border-radius:4px;background:#dedbd2}.seg i.on{background:#154230}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ic{border:0;background:none;color:#99968e;padding:6px 9px;font-size:17px}
+.first{margin-left:auto}
+dialog{width:min(448px,calc(100% - 24px));max-height:calc(100% - 24px);padding:24px;border:0;border-radius:18px;background:#f7f6f1;color:#14130f}
+dialog::backdrop{background:#000c}
+form{display:grid;gap:20px;border:0;background:none;padding:0;margin:0}
+form h2{font-size:25px}
+label{font-size:13px;color:#55534c}[hidden]{display:none!important}
+input{display:block;width:100%;font:15px Inter,system-ui,sans-serif;padding:13px 12px;margin-top:8px;border:1px solid #e4e2da;border-radius:14px;background:#f7f6f1;color:#14130f}
+input:focus{outline:1px solid #154230;border-color:#154230}
+.box{border:1px solid #e4e2da;border-radius:14px;padding:12px 16px;color:#14130f;font-size:14px}
+#tem{appearance:none;flex:none;width:36px;height:20px;padding:0;margin:0;border:0;border-radius:20px;background:#dedbd2;position:relative;cursor:pointer}
+#tem:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+#tem:checked{background:#154230}#tem:checked:after{left:18px}
+#tem:focus-visible{outline:2px solid #154230;outline-offset:2px}
+.x{position:absolute;top:12px;right:12px;border:0;background:none}
+#ok{padding:15px;font-size:14px;border-radius:14px}
+.tabs button{flex:1}.ic:disabled{opacity:.3;cursor:default}
+.mute .name,.mute .val{opacity:.45}
+</style>
+</head>
+<body>
+<main>
+<h1>App Contas</h1>
+<section class="hero">
+<small class="cap">Total em aberto</small>
+<div id="total"></div>
+<div class="row hr"><small id="nc"></small><small id="np"></small></div>
+<div class="bar"><div id="fill"></div></div><small id="pc"></small>
+</section>
+<button class="g" id="novo" disabled>＋&nbsp; Novo gasto</button>
+<dialog id="dlg"><form id="f">
+<button type="button" class="x" aria-label="Fechar" onclick="dlg.close()">✕</button>
+<div><h2 id="tit">Novo gasto</h2><small>Registre uma conta à vista ou dividida em parcelas.</small></div>
+<label>Nome do gasto<input id="nome" placeholder="Ex.: Aluguel, geladeira, internet" required></label>
+<label class="row box"><span>Tem parcelas?<br><small>Divida o valor em vezes</small></span><input type="checkbox" role="switch" id="tem"></label>
+<label id="lp" hidden>Número de parcelas<input id="parc" type="number" min="2" max="120"></label>
+<label>Valor<input id="valor" type="number" step="0.01" min="0.01" max="10000000" placeholder="R$ 0,00" required></label>
+<button class="g" id="ok">Adicionar gasto</button>
+</form></dialog>
+<div id="lista"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Dados públicos do projeto Supabase
+const SUPABASE_URL='https://vlxpwoltahnrvcuxsjuy.supabase.co';
+const SUPABASE_KEY='sb_publishable_Dy_EEs9UnRfdvfAybeFCSA_6n06V0Mx';
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let salvo=new Map(),fila=Promise.resolve();
+const linha=c=>({id:c.id,n:c.n,v:c.v,p:c.p,q:c.q,m:!!c.m,s:!!c.s,ordem:contas.indexOf(c)});
+function salvar(){
+  const linhas=contas.map(linha);
+  fila=fila.then(async()=>{
+    const atual=new Map(linhas.map(l=>[l.id,JSON.stringify(l)]));
+    const mudou=linhas.filter(l=>salvo.get(l.id)!==atual.get(l.id));
+    const saiu=[...salvo.keys()].filter(id=>!atual.has(id));
+    if(mudou.length){const {error}=await db.from('contas').upsert(mudou);if(error)throw error}
+    if(saiu.length){const {error}=await db.from('contas').delete().in('id',saiu);if(error)throw error}
+    salvo=atual; // só marca como salvo se o banco confirmou
+  }).catch(()=>alert('Não foi possível salvar. Verifique a conexão. A próxima alteração tentará de novo.'));
+}
+async function carregar(){
+  if(SUPABASE_URL.includes('SEU-PROJETO')){alert('Preencha SUPABASE_URL e SUPABASE_KEY no index.html.');return}
+  let {data:{session}}=await db.auth.getSession();
+  if(!session){
+    const r=await db.auth.signInAnonymously();
+    if(r.error){alert('Erro ao conectar: '+r.error.message);return}
+  }
+  const {data,error}=await db.from('contas').select('*').order('ordem').order('criado_em');
+  if(error){alert('Erro ao carregar: '+error.message);return}
+  contas=data.map(linha);
+  salvo=new Map(contas.map(c=>[c.id,JSON.stringify(linha(c))]));
+  $('novo').disabled=false;render();
+}
+const $=id=>document.getElementById(id);
+const brl=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+let contas=[],edit=null,apagar=null;
+const pago=(c,n)=>Math.floor(c.v/c.p)*n+(n===c.p?c.v%c.p:0);
+function el(tag,cls,txt,pai){const e=document.createElement(tag);e.className=cls;e.textContent=txt;pai.append(e);return e}
+function btn(pai,txt,cls,fn){const b=el('button',cls,txt,pai);b.onclick=()=>{if(!cls.includes('del'))apagar=null;fn();render()};return b}
+function parcelas(){const on=$('tem').checked;$('lp').hidden=!on;$('parc').required=on;$('parc').disabled=!on}
+function abrir(c){edit=c;$('f').reset();$('tit').textContent=c?'Editar gasto':'Novo gasto';$('ok').textContent=c?'Salvar gasto':'Adicionar gasto';if(c){$('nome').value=c.n;$('valor').value=c.v/100;$('tem').checked=c.p>1;if(c.p>1)$('parc').value=c.p}parcelas();$('dlg').showModal()}
+$('tem').onchange=parcelas;
+let aba='ab';
+function trocar(a,b){const i=contas.indexOf(a),j=contas.indexOf(b);[contas[i],contas[j]]=[b,a]}
+function card(c,antes,depois){
+  const d=el('div','card'+(c.m?' mute':''),'',$('lista')),fim=c.q===c.p;
+  const top=el('div','row','',d),t=el('div','','',top);
+  btn(t,c.m?'Ativar':'Mutar','pill',()=>c.m=!c.m);
+  if(c.p>1&&!fim){
+    btn(t,'Valor da parcela','pill'+(c.s?' g':''),()=>c.s=!c.s);
+    if(c.s&&!c.m)el('small','cap','Somando a parcela',top);
+  }
+  let r=el('div','row','',d);r.style.marginTop='12px';
+  el('span','name',c.n,r);el('span','val',brl(c.v-pago(c,c.q)),r);
+  r=el('div','row','',d);
+  el('small','',c.p>1?`${c.q} de ${c.p} parcelas pagas · ${brl(pago(c,Math.min(c.q+1,c.p))-pago(c,Math.min(c.q,c.p-1)))}/mês`:fim?'Quitado':'À vista',r);
+  if(c.p>1){
+    el('small','','de '+brl(c.v),r);
+    const s=el('div','seg','',d);if(c.p>24)s.style.gap='0';for(let i=0;i<c.p;i++)el('i',i<c.q?'on':'','',s);
+  }
+  const a=el('div','acts','',d);
+  if(!fim&&c.p>1){btn(a,'Quitar parcela','',()=>c.q++);btn(a,'Quitar tudo','g',()=>c.q=c.p)}
+  else if(!fim)btn(a,'Quitado','g',()=>c.q=c.p);
+  if(c.q>0)btn(a,'Desfazer','',()=>c.q--);
+  const sobe=btn(a,'↑','ic first',()=>trocar(c,antes));sobe.ariaLabel='Mover para cima';sobe.disabled=!antes;
+  const desce=btn(a,'↓','ic',()=>trocar(c,depois));desce.ariaLabel='Mover para baixo';desce.disabled=!depois;
+  const ed=el('button','ic','✎',a);ed.ariaLabel='Editar';ed.onclick=()=>abrir(c);
+  btn(a,apagar===c?'Excluir?':'🗑','ic del',()=>{if(apagar===c)contas=contas.filter(x=>x!==c);else apagar=c}).ariaLabel='Excluir';
+}
+function render(){
+  salvar();
+  $('lista').textContent='';
+  const ab=contas.filter(c=>c.q<c.p),ok=contas.filter(c=>c.q===c.p);
+  let total=0,rest=0,tudo=0,ja=0;
+  contas.filter(c=>!c.m).forEach(c=>{
+    const falta=c.v-pago(c,c.q);
+    total+=c.s&&c.q<c.p?pago(c,c.q+1)-pago(c,c.q):falta;
+    rest+=c.p-c.q;tudo+=c.v;ja+=pago(c,c.q);
+  });
+  const pct=tudo?Math.round(ja/tudo*100):0;
+  $('total').textContent=brl(total);
+  $('nc').textContent=ab.filter(c=>!c.m).length+' contas em aberto';$('np').textContent=rest+' parcelas restantes';
+  $('fill').style.width=pct+'%';$('pc').textContent=pct+'% já pago';
+  const tabs=el('div','row sec tabs','',$('lista'));
+  [['ab','Em aberto ('+ab.length+')'],['ok','Quitadas ('+ok.length+')']].forEach(([k,t])=>btn(tabs,t,aba===k?'g':'',()=>aba=k).ariaPressed=aba===k);
+  const l=aba==='ab'?ab:ok;
+  if(!l.length)el('small','',aba==='ab'?'Nenhuma conta em aberto.':'Nenhuma conta quitada ainda.',$('lista'));
+  l.forEach((c,i)=>card(c,l[i-1],l[i+1]));
+}
+$('f').oninput=()=>{$('nome').setCustomValidity('');$('valor').setCustomValidity('')};
+$('novo').onclick=()=>abrir(null);
+$('f').onsubmit=e=>{
+  e.preventDefault();
+  const n={n:$('nome').value.trim(),v:Math.round($('valor').value*100),p:$('tem').checked?+$('parc').value:1};
+  $('nome').setCustomValidity(n.n?'':'Digite o nome do gasto.');
+  $('valor').setCustomValidity(n.v<n.p?'O valor precisa ser de pelo menos 1 centavo por parcela.':'');
+  if(!e.target.reportValidity())return;
+  if(edit)Object.assign(edit,n,{q:Math.min(edit.q,n.p)});else contas.push({id:crypto.randomUUID(),...n,q:0});
+  $('dlg').close();render();
+};
+carregar();
+</script>
+</body>
+</html>
